@@ -43,14 +43,12 @@ typedef __builtin_va_list va_list;
 #define va_copy(dest, src)  __builtin_va_copy(dest, src)
 #endif
 
-/* Hack required to make standard headers work, at least on Ubuntu */
 #ifndef __GNUC_VA_LIST
 #define __GNUC_VA_LIST 1
-#endif
 typedef __builtin_va_list __gnuc_va_list;
-
 /* zig: added because glibc stdio.h was duplicately defining va_list
  */
 #define _VA_LIST_DEFINED
+#endif
 
 #endif /* __STDARG_H */
