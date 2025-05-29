@@ -334,7 +334,7 @@ fn verifyBody(self: *Verify, body: []const Air.Inst.Index) Error!void {
                 const ty_pl = data[@intFromEnum(inst)].ty_pl;
                 const aggregate_ty = ty_pl.ty.toType();
                 const len = @as(usize, @intCast(aggregate_ty.arrayLenIp(ip)));
-                const elements = @as([]const Air.Inst.Ref, @ptrCast(self.air.extra[ty_pl.payload..][0..len]));
+                const elements = @as([]const Air.Inst.Ref, @ptrCast(self.air.extra.items[ty_pl.payload..][0..len]));
 
                 var bt = self.liveness.iterateBigTomb(inst);
                 for (elements) |element| {
@@ -347,7 +347,7 @@ fn verifyBody(self: *Verify, body: []const Air.Inst.Index) Error!void {
                 const extra = self.air.extraData(Air.Call, pl_op.payload);
                 const args = @as(
                     []const Air.Inst.Ref,
-                    @ptrCast(self.air.extra[extra.end..][0..extra.data.args_len]),
+                    @ptrCast(self.air.extra.items[extra.end..][0..extra.data.args_len]),
                 );
 
                 var bt = self.liveness.iterateBigTomb(inst);
@@ -363,12 +363,12 @@ fn verifyBody(self: *Verify, body: []const Air.Inst.Index) Error!void {
                 var extra_i = extra.end;
                 const outputs = @as(
                     []const Air.Inst.Ref,
-                    @ptrCast(self.air.extra[extra_i..][0..extra.data.outputs_len]),
+                    @ptrCast(self.air.extra.items[extra_i..][0..extra.data.outputs_len]),
                 );
                 extra_i += outputs.len;
                 const inputs = @as(
                     []const Air.Inst.Ref,
-                    @ptrCast(self.air.extra[extra_i..][0..extra.data.inputs_len]),
+                    @ptrCast(self.air.extra.items[extra_i..][0..extra.data.inputs_len]),
                 );
                 extra_i += inputs.len;
 
@@ -388,7 +388,7 @@ fn verifyBody(self: *Verify, body: []const Air.Inst.Index) Error!void {
             .@"try", .try_cold => {
                 const pl_op = data[@intFromEnum(inst)].pl_op;
                 const extra = self.air.extraData(Air.Try, pl_op.payload);
-                const try_body: []const Air.Inst.Index = @ptrCast(self.air.extra[extra.end..][0..extra.data.body_len]);
+                const try_body: []const Air.Inst.Index = @ptrCast(self.air.extra.items[extra.end..][0..extra.data.body_len]);
 
                 const cond_br_liveness = self.liveness.getCondBr(inst);
 
@@ -410,7 +410,7 @@ fn verifyBody(self: *Verify, body: []const Air.Inst.Index) Error!void {
             .try_ptr, .try_ptr_cold => {
                 const ty_pl = data[@intFromEnum(inst)].ty_pl;
                 const extra = self.air.extraData(Air.TryPtr, ty_pl.payload);
-                const try_body: []const Air.Inst.Index = @ptrCast(self.air.extra[extra.end..][0..extra.data.body_len]);
+                const try_body: []const Air.Inst.Index = @ptrCast(self.air.extra.items[extra.end..][0..extra.data.body_len]);
 
                 const cond_br_liveness = self.liveness.getCondBr(inst);
 
@@ -468,7 +468,7 @@ fn verifyBody(self: *Verify, body: []const Air.Inst.Index) Error!void {
                             .dbg_inline_block => Air.DbgInlineBlock,
                             else => unreachable,
                         }, ty_pl.payload);
-                        break :body self.air.extra[extra.end..][0..extra.data.body_len];
+                        break :body self.air.extra.items[extra.end..][0..extra.data.body_len];
                     },
                     else => unreachable,
                 });
@@ -501,7 +501,7 @@ fn verifyBody(self: *Verify, body: []const Air.Inst.Index) Error!void {
             .loop => {
                 const ty_pl = data[@intFromEnum(inst)].ty_pl;
                 const extra = self.air.extraData(Air.Block, ty_pl.payload);
-                const loop_body: []const Air.Inst.Index = @ptrCast(self.air.extra[extra.end..][0..extra.data.body_len]);
+                const loop_body: []const Air.Inst.Index = @ptrCast(self.air.extra.items[extra.end..][0..extra.data.body_len]);
 
                 // The same stuff should be alive after the loop as before it.
                 const gop = try self.loops.getOrPut(self.gpa, inst);
@@ -519,8 +519,8 @@ fn verifyBody(self: *Verify, body: []const Air.Inst.Index) Error!void {
             .cond_br => {
                 const pl_op = data[@intFromEnum(inst)].pl_op;
                 const extra = self.air.extraData(Air.CondBr, pl_op.payload);
-                const then_body: []const Air.Inst.Index = @ptrCast(self.air.extra[extra.end..][0..extra.data.then_body_len]);
-                const else_body: []const Air.Inst.Index = @ptrCast(self.air.extra[extra.end + then_body.len ..][0..extra.data.else_body_len]);
+                const then_body: []const Air.Inst.Index = @ptrCast(self.air.extra.items[extra.end..][0..extra.data.then_body_len]);
+                const else_body: []const Air.Inst.Index = @ptrCast(self.air.extra.items[extra.end + then_body.len ..][0..extra.data.else_body_len]);
                 const cond_br_liveness = self.liveness.getCondBr(inst);
 
                 try self.verifyOperand(inst, pl_op.operand, self.liveness.operandDies(inst, 0));
@@ -636,7 +636,7 @@ const std = @import("std");
 const assert = std.debug.assert;
 const log = std.log.scoped(.liveness_verify);
 
-const Air = @import("../Air.zig");
+const Air = @import("../../Air.zig");
 const Liveness = @import("../Liveness.zig");
-const InternPool = @import("../InternPool.zig");
+const InternPool = @import("../../InternPool.zig");
 const Verify = @This();
