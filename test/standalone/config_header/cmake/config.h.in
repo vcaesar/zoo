@@ -1,147 +1,143 @@
-// cmakedefine
-// undefined
-#cmakedefine noval unreachable
+// cmakedefine — value is null (undefined) → /* #undef */
+#cmakedefine NOVAL unreachable
 
-// 1
-#cmakedefine trueval 1
+// cmakedefine — value is true → #define ... 1
+#cmakedefine TRUEVAL 1
 
-// undefined
-#cmakedefine falseval unreachable
+// cmakedefine — value is false → /* #undef */
+#cmakedefine FALSEVAL unreachable
 
-// undefined
-#cmakedefine zeroval unreachable
+// cmakedefine — value is 0 (falsy) → /* #undef */
+#cmakedefine ZEROVAL unreachable
 
-// 1
-#cmakedefine oneval 1
+// cmakedefine — value is 1 (truthy) → #define ... 1
+#cmakedefine ONEVAL 1
 
-// 1
-#cmakedefine tenval 1
+// cmakedefine — value is 10 (truthy) → #define ... 1
+#cmakedefine TENVAL 1
 
-// 1
-#cmakedefine stringval 1
+// cmakedefine — value is non-empty string (truthy) → #define ... 1
+#cmakedefine STRINGVAL 1
 
-// whitespace test
-    #cmakedefine stringval 1
-	#cmakedefine stringval 1
-
-
-// cmakedefine01
-// 0
-#cmakedefine01 boolnoval
-
-// 1
-#cmakedefine01 booltrueval
-
-// 0
-#cmakedefine01 boolfalseval
-
-// 0
-#cmakedefine01 boolzeroval
-
-// 1
-#cmakedefine01 booloneval
-
-// 1
-#cmakedefine01 booltenval
-
-// 1
-#cmakedefine01 boolstringval
+// cmakedefine — leading whitespace preserved in output
+    #cmakedefine STRINGVAL 1
+	#cmakedefine STRINGVAL 1
 
 
-// @ substition
+// cmakedefine01 — value is {} (defined, no value) → 0
+#cmakedefine01 BOOLNOVAL
 
-// no substition
-// @noval@
+// cmakedefine01 — value is true → 1
+#cmakedefine01 BOOLTRUEVAL
 
-// no substition
-// @noval@@noval@
+// cmakedefine01 — value is false → 0
+#cmakedefine01 BOOLFALSEVAL
 
-// no substition
-// @noval@.@noval@
+// cmakedefine01 — value is 0 (falsy) → 0
+#cmakedefine01 BOOLZEROVAL
 
-// 1
-// @trueval@
+// cmakedefine01 — value is 1 (truthy) → 1
+#cmakedefine01 BOOLONEVAL
 
-// 0
-// @falseval@
+// cmakedefine01 — value is 10 (truthy) → 1
+#cmakedefine01 BOOLTENVAL
 
-// 10
-// @trueval@@falseval@
+// cmakedefine01 — value is non-empty string (truthy) → 1
+#cmakedefine01 BOOLSTRINGVAL
 
-// 0.1
-// @falseval@.@trueval@
 
-// 0
-// @zeroval@
+// @-substitution — value is null → empty string
+// @NOVAL@
 
-// 1
-// @oneval@
+// @-substitution — null values produce nothing even when packed
+// @NOVAL@@NOVAL@
 
-// 10
-// @tenval@
+// @-substitution — null values produce nothing even when separated
+// @NOVAL@.@NOVAL@
 
-// 01
-// @zeroval@@oneval@
+// @-substitution — value is true → "1"
+// @TRUEVAL@
 
-// 0.10
-// @zeroval@.@tenval@
+// @-substitution — value is false → "0"
+// @FALSEVAL@
 
-// test
-// @stringval@
+// @-substitution — true + false packed → "10"
+// @TRUEVAL@@FALSEVAL@
 
-// testtest
-// @stringval@@stringval@
+// @-substitution — false + true separated → "0.1"
+// @FALSEVAL@.@TRUEVAL@
 
-// test.test
-// @stringval@.@stringval@
+// @-substitution — value is 0 → "0"
+// @ZEROVAL@
 
-// test10
-// @noval@@stringval@@trueval@@zeroval@
+// @-substitution — value is 1 → "1"
+// @ONEVAL@
 
-// no substition
-// ${noval}
+// @-substitution — value is 10 → "10"
+// @TENVAL@
 
-// no substition
-// ${noval}${noval}
+// @-substitution — 0 + 1 packed → "01"
+// @ZEROVAL@@ONEVAL@
 
-// no substition
-// ${noval}.${noval}
+// @-substitution — 0 + 10 separated → "0.10"
+// @ZEROVAL@.@TENVAL@
 
-// 1
-// ${trueval}
+// @-substitution — value is string "test" → "test"
+// @STRINGVAL@
 
-// 0
-// ${falseval}
+// @-substitution — strings packed → "testtest"
+// @STRINGVAL@@STRINGVAL@
 
-// 10
-// ${trueval}${falseval}
+// @-substitution — strings separated → "test.test"
+// @STRINGVAL@.@STRINGVAL@
 
-// 0.1
-// ${falseval}.${trueval}
+// @-substitution — mixed null/string/true/zero → "test10"
+// @NOVAL@@STRINGVAL@@TRUEVAL@@ZEROVAL@
 
-// 0
-// ${zeroval}
+// dollar-curly substitution — value is null → empty string
+// ${NOVAL}
 
-// 1
-// ${oneval}
+// dollar-curly substitution — null values produce nothing even when packed
+// ${NOVAL}${NOVAL}
 
-// 10
-// ${tenval}
+// dollar-curly substitution — null values produce nothing even when separated
+// ${NOVAL}.${NOVAL}
 
-// 01
-// ${zeroval}${oneval}
+// dollar-curly substitution — value is true → "1"
+// ${TRUEVAL}
 
-// 0.10
-// ${zeroval}.${tenval}
+// dollar-curly substitution — value is false → "0"
+// ${FALSEVAL}
 
-// test
-// ${stringval}
+// dollar-curly substitution — true + false packed → "10"
+// ${TRUEVAL}${FALSEVAL}
 
-// testtest
-// ${stringval}${stringval}
+// dollar-curly substitution — false + true separated → "0.1"
+// ${FALSEVAL}.${TRUEVAL}
 
-// test.test
-// ${stringval}.${stringval}
+// dollar-curly substitution — value is 0 → "0"
+// ${ZEROVAL}
 
-// test10
-// ${noval}${stringval}${trueval}${zeroval}
+// dollar-curly substitution — value is 1 → "1"
+// ${ONEVAL}
+
+// dollar-curly substitution — value is 10 → "10"
+// ${TENVAL}
+
+// dollar-curly substitution — 0 + 1 packed → "01"
+// ${ZEROVAL}${ONEVAL}
+
+// dollar-curly substitution — 0 + 10 separated → "0.10"
+// ${ZEROVAL}.${TENVAL}
+
+// dollar-curly substitution — value is string "test" → "test"
+// ${STRINGVAL}
+
+// dollar-curly substitution — strings packed → "testtest"
+// ${STRINGVAL}${STRINGVAL}
+
+// dollar-curly substitution — strings separated → "test.test"
+// ${STRINGVAL}.${STRINGVAL}
+
+// dollar-curly substitution — mixed null/string/true/zero → "test10"
+// ${NOVAL}${STRINGVAL}${TRUEVAL}${ZEROVAL}
